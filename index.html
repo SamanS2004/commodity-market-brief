@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Commodity Market Brief — Saman Shahrood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background-color: #ffffff !important;
+    color: #111111;
+    font-family: 'Source Serif 4', Georgia, serif;
+    min-height: 100vh;
+  }
+
+  /* TICKER */
+  .ticker-bar {
+    background-color: #111111;
+    color: #ffffff;
+    overflow: hidden;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border-bottom: 1px solid #333333;
+  }
+
+  .ticker-track-wrapper {
+    overflow: hidden;
+    flex: 1;
+    height: 100%;
+    position: relative;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    white-space: nowrap;
+    animation: ticker-scroll 18s linear infinite;
+    will-change: transform;
+  }
+
+  .ticker-track:hover { animation-play-state: paused; }
+
+  @keyframes ticker-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    border-right: 1px solid #333333;
+    white-space: nowrap;
+  }
+
+  .ticker-name { color: #aaaaaa; letter-spacing: 0.05em; }
+  .ticker-price { color: #ffffff; font-weight: 500; }
+  .ticker-change.up { color: #4caf7d; }
+  .ticker-change.down { color: #e05a4a; }
+  .ticker-change.flat { color: #888888; }
+
+  /* MASTHEAD */
+  .masthead { background-color: #ffffff; border-bottom: 3px double #111111; }
+
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 48px;
+    border-bottom: 1px solid #dddddd;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #777777;
+    letter-spacing: 0.05em;
+    background-color: #ffffff;
+  }
+
+  .masthead-center { padding: 36px 48px 24px; text-align: center; background-color: #ffffff; }
+
+  .pub-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(32px, 5.5vw, 76px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #111111;
+  }
+
+  .pub-sub { margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #777777; }
+  .pub-sub span { color: #b84a2f; }
+
+  .masthead-rule { display: flex; align-items: center; gap: 12px; padding: 0 48px 20px; background-color: #ffffff; }
+  .masthead-rule hr { flex: 1; border: none; border-top: 1px solid #111111; }
+  .diamond { width: 6px; height: 6px; background: #111111; transform: rotate(45deg); flex-shrink: 0; }
+
+  /* NAV */
+  nav { display: flex; justify-content: center; border-bottom: 2px solid #111111; background-color: #f5f5f5; }
+  nav button { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; background: none; border: none; border-right: 1px solid #dddddd; padding: 14px 32px; color: #555555; cursor: pointer; transition: all 0.2s; }
+  nav button:first-child { border-left: 1px solid #dddddd; }
+  nav button:hover, nav button.active { background-color: #111111; color: #ffffff; }
+
+  /* CONTAINER */
+  .container { max-width: 1100px; margin: 0 auto; padding: 48px 24px; background-color: #ffffff; }
+
+  /* VIEWS */
+  #view-home { background-color: #ffffff; display: block; }
+  #view-write { background-color: #ffffff; display: none; }
+  #view-about { background-color: #ffffff; display: none; }
+  #view-reader { background-color: #ffffff; display: none; }
+
+  /* HERO */
+  .hero-post { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #dddddd; margin-bottom: 48px; background-color: #ffffff; }
+  .hero-label { grid-column: 1 / -1; background-color: #b84a2f; color: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; padding: 7px 20px; }
+  .hero-text { padding: 32px; border-right: 1px solid #dddddd; background-color: #ffffff; }
+  .hero-meta { padding: 32px; display: flex; flex-direction: column; justify-content: space-between; background-color: #ffffff; }
+
+  .post-tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #b84a2f; margin-bottom: 12px; }
+  .post-title-large { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px, 2.5vw, 34px); font-weight: 700; line-height: 1.2; color: #111111; margin-bottom: 16px; }
+  .post-excerpt { font-size: 15px; line-height: 1.7; color: #555555; font-style: italic; }
+  .post-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #777777; margin-bottom: 16px; }
+
+  .read-btn { display: inline-block; background-color: #111111; color: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 11px 22px; border: none; cursor: pointer; transition: background 0.2s; }
+  .read-btn:hover { background-color: #b84a2f; }
+
+  /* POST GRID */
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; margin-top: 48px; }
+  .section-header h2 { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #777777; white-space: nowrap; }
+  .section-header hr { flex: 1; border: none; border-top: 1px solid #dddddd; }
+
+  .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background-color: #dddddd; border: 1px solid #dddddd; }
+  .post-card { background-color: #ffffff; padding: 24px; transition: background 0.2s; }
+  .post-card:hover { background-color: #f9f9f9; }
+  .post-title { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; line-height: 1.3; color: #111111; margin-bottom: 10px; }
+  .post-snippet { font-size: 13px; line-height: 1.6; color: #666666; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-footer { border-top: 1px solid #eeeeee; padding-top: 12px; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 80px 20px; background-color: #ffffff; }
+  .big-num { font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 900; color: #eeeeee; line-height: 1; display: block; }
+  .empty-state p { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #888888; margin-top: 12px; }
+
+  /* ADMIN CONTROLS */
+  .admin-bar { display: none; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #dddddd; }
+  .admin-bar.visible { display: flex; }
+
+  .edit-btn { background-color: #111111; color: #ffffff; border: none; padding: 9px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .edit-btn:hover { background-color: #444444; }
+
+  .delete-btn { background-color: #ffffff; color: #b84a2f; border: 1px solid #b84a2f; padding: 9px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .delete-btn:hover { background-color: #b84a2f; color: #ffffff; }
+
+  .card-admin { display: none; gap: 6px; margin-top: 10px; }
+  .card-admin.visible { display: flex; }
+  .card-edit-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; background: #111111; color: #ffffff; border: none; padding: 5px 12px; cursor: pointer; }
+  .card-delete-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; background: #ffffff; color: #b84a2f; border: 1px solid #b84a2f; padding: 5px 12px; cursor: pointer; }
+  .card-delete-btn:hover { background: #b84a2f; color: #ffffff; }
+
+  /* WRITE VIEW */
+  .write-header { margin-bottom: 40px; padding-bottom: 24px; border-bottom: 1px solid #dddddd; }
+  .write-header h1 { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: #111111; margin-bottom: 8px; }
+  .write-header p { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #888888; }
+
+  .field-group { margin-bottom: 24px; }
+  .field-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #888888; display: block; margin-bottom: 8px; }
+
+  .field-input { width: 100%; background-color: #f7f7f7; border: 1px solid #dddddd; padding: 12px 16px; font-family: 'Playfair Display', serif; font-size: 18px; color: #111111; outline: none; }
+  .field-input:focus { border-color: #111111; }
+
+  .field-select { background-color: #f7f7f7; border: 1px solid #dddddd; padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #111111; outline: none; cursor: pointer; width: 220px; }
+
+  .field-textarea { width: 100%; background-color: #f7f7f7; border: 1px solid #dddddd; padding: 20px; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.8; color: #111111; resize: vertical; min-height: 400px; outline: none; }
+  .field-textarea:focus { border-color: #111111; }
+
+  .field-excerpt { width: 100%; background-color: #f7f7f7; border: 1px solid #dddddd; padding: 14px 16px; font-family: 'Source Serif 4', serif; font-size: 14px; font-style: italic; line-height: 1.6; color: #111111; resize: none; height: 80px; outline: none; }
+
+  /* PDF UPLOAD */
+  .pdf-upload-area {
+    border: 2px dashed #dddddd;
+    background-color: #f7f7f7;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .pdf-upload-area:hover { border-color: #111111; background-color: #f0f0f0; }
+  .pdf-upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .pdf-upload-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #888888; letter-spacing: 0.05em; pointer-events: none; }
+  .pdf-upload-label span { color: #b84a2f; font-weight: 500; }
+
+  .pdf-attached {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background-color: #f7f7f7;
+    border: 1px solid #dddddd;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .pdf-attached.visible { display: flex; }
+  .pdf-icon { font-size: 20px; }
+  .pdf-filename { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #111111; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pdf-remove { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #b84a2f; background: none; border: none; cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0; }
+
+  /* BUTTONS */
+  .publish-btn { background-color: #b84a2f; color: #ffffff; border: none; padding: 14px 36px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; margin-right: 12px; transition: background 0.2s; }
+  .publish-btn:hover { background-color: #111111; }
+  .cancel-btn { background: none; color: #888888; border: 1px solid #dddddd; padding: 14px 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .cancel-btn:hover { border-color: #111111; color: #111111; }
+
+  /* TOAST */
+  .success-toast { position: fixed; bottom: 32px; right: 32px; background-color: #111111; color: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 16px 24px; border-left: 4px solid #b84a2f; z-index: 300; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 64px; align-items: start; }
+  .about-sidebar { border: 1px solid #dddddd; padding: 32px; background-color: #f7f7f7; }
+  .about-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #111111; margin-bottom: 4px; }
+  .about-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #b84a2f; text-transform: uppercase; margin-bottom: 24px; }
+  .about-detail { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #777777; margin-bottom: 8px; display: flex; gap: 8px; }
+  .about-detail span:first-child { color: #111111; min-width: 60px; }
+  .about-body h2 { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; font-style: italic; color: #111111; margin-bottom: 20px; }
+  .about-body p { font-size: 16px; line-height: 1.8; color: #333333; margin-bottom: 16px; }
+
+  /* READER */
+  .reader-back { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #888888; background: none; border: none; cursor: pointer; padding: 0; margin-bottom: 32px; display: flex; align-items: center; gap: 8px; transition: color 0.2s; }
+  .reader-back:hover { color: #111111; }
+  .reader-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 52px); font-weight: 900; line-height: 1.1; color: #111111; margin-bottom: 16px; }
+  .reader-meta { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #888888; margin-bottom: 12px; display: flex; gap: 24px; }
+  .reader-excerpt { font-size: 18px; font-style: italic; color: #555555; line-height: 1.6; margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid #dddddd; }
+  .reader-body { font-size: 17px; line-height: 1.85; color: #222222; max-width: 680px; white-space: pre-wrap; }
+
+  /* PDF VIEWER IN READER */
+  .reader-pdf { margin-top: 40px; padding-top: 32px; border-top: 1px solid #dddddd; }
+  .reader-pdf-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #888888; margin-bottom: 12px; }
+  .reader-pdf-link { display: inline-flex; align-items: center; gap: 10px; background-color: #f7f7f7; border: 1px solid #dddddd; padding: 14px 20px; text-decoration: none; color: #111111; font-family: 'IBM Plex Mono', monospace; font-size: 12px; transition: background 0.2s; }
+  .reader-pdf-link:hover { background-color: #111111; color: #ffffff; }
+
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background-color: #ffffff; border: 1px solid #dddddd; padding: 48px; width: 100%; max-width: 420px; }
+  .modal-box h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #111111; margin-bottom: 8px; }
+  .modal-box p { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #888888; margin-bottom: 24px; letter-spacing: 0.05em; line-height: 1.6; }
+  .modal-box input { width: 100%; background-color: #f7f7f7; border: 1px solid #dddddd; padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #111111; outline: none; margin-bottom: 16px; }
+  .modal-box input:focus { border-color: #111111; }
+  .modal-error { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #b84a2f; margin-bottom: 12px; display: none; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-submit { background-color: #b84a2f; color: #ffffff; border: none; padding: 12px 28px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .modal-submit:hover { background-color: #111111; }
+  .modal-submit.danger { background-color: #b84a2f; }
+  .modal-submit.danger:hover { background-color: #8a2f1a; }
+  .modal-cancel { background: none; border: 1px solid #dddddd; padding: 12px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; color: #888888; transition: all 0.2s; }
+  .modal-cancel:hover { border-color: #111111; color: #111111; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .masthead-top, .masthead-center, .masthead-rule { padding-left: 20px; padding-right: 20px; }
+    .hero-post { grid-template-columns: 1fr; }
+    .hero-text { border-right: none !important; border-bottom: 1px solid #dddddd; }
+    .post-grid { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; gap: 32px; }
+    nav button { padding: 12px 16px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-track-wrapper">
+    <div class="ticker-track" id="ticker-track">
+      <div class="ticker-item"><span class="ticker-name">Loading...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-top">
+    <span id="live-date"></span>
+    <span>Energy · Commodities · Markets</span>
+    <span>By Saman Shahrood</span>
+  </div>
+  <div class="masthead-center">
+    <div class="pub-name">The Commodity Market Brief</div>
+    <div class="pub-sub">Independent market analysis by <span>Saman Shahrood</span></div>
+  </div>
+  <div class="masthead-rule">
+    <hr><div class="diamond"></div><hr><div class="diamond"></div><hr>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="active" onclick="showView('home')">Front Page</button>
+  <button onclick="promptPassword()">Write Post</button>
+  <button onclick="showView('about')">About</button>
+</nav>
+
+<!-- HOME -->
+<div id="view-home">
+  <div class="container">
+    <div id="hero-area"></div>
+    <div class="section-header">
+      <h2>All Dispatches</h2>
+      <hr>
+    </div>
+    <div id="post-grid" class="post-grid"></div>
+    <div id="empty-state" class="empty-state" style="display:none;">
+      <span class="big-num">0</span>
+      <p>No dispatches yet. Hit <strong>Write Post</strong> to publish your first piece.</p>
+    </div>
+  </div>
+</div>
+
+<!-- WRITE -->
+<div id="view-write">
+  <div class="container">
+    <div class="write-header">
+      <h1 id="write-title">New Dispatch</h1>
+      <p>Write your analysis. Publish when ready.</p>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Headline</label>
+      <input id="w-title" class="field-input" type="text" placeholder="Oil Steadies as OPEC+ Signals Production Hold...">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Beat</label>
+      <select id="w-tag" class="field-select">
+        <option>Oil & Gas</option>
+        <option>Metals</option>
+        <option>Agriculture</option>
+        <option>Energy Policy</option>
+        <option>Markets</option>
+        <option>LNG & Storage</option>
+        <option>Analysis</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Lede (one sentence summary)</label>
+      <textarea id="w-excerpt" class="field-excerpt" placeholder="A brief, compelling summary of your piece..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Full Article</label>
+      <textarea id="w-body" class="field-textarea" placeholder="Write your full analysis here..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Attach PDF (optional)</label>
+      <div class="pdf-upload-area" id="pdf-drop-zone">
+        <input type="file" id="w-pdf" accept=".pdf" onchange="handlePdfSelect(event)">
+        <div class="pdf-upload-label">Click to attach a PDF &nbsp;·&nbsp; <span>Browse files</span></div>
+      </div>
+      <div class="pdf-attached" id="pdf-attached-row">
+        <span class="pdf-icon">📄</span>
+        <span class="pdf-filename" id="pdf-filename-label"></span>
+        <button class="pdf-remove" onclick="removePdf()">Remove</button>
+      </div>
+    </div>
+    <button class="publish-btn" onclick="publishPost()">Publish Dispatch</button>
+    <button class="cancel-btn" onclick="cancelWrite()">Cancel</button>
+    <input type="hidden" id="w-editing-id" value="">
+    <input type="hidden" id="w-existing-pdf-name" value="">
+    <input type="hidden" id="w-existing-pdf-data" value="">
+  </div>
+</div>
+
+<!-- READER -->
+<div id="view-reader">
+  <div class="container">
+    <button class="reader-back" onclick="showView('home')">← Back to Front Page</button>
+    <div class="post-tag" id="r-tag"></div>
+    <div class="reader-title" id="r-title"></div>
+    <div class="reader-meta">
+      <span id="r-date"></span>
+      <span>By Saman Shahrood</span>
+    </div>
+    <div class="reader-excerpt" id="r-excerpt"></div>
+    <div class="reader-body" id="r-body"></div>
+    <div id="r-pdf-section" class="reader-pdf" style="display:none;">
+      <div class="reader-pdf-label">Attached Document</div>
+      <a id="r-pdf-link" class="reader-pdf-link" href="#" download>
+        <span>📄</span>
+        <span id="r-pdf-name"></span>
+        <span style="margin-left:4px;font-size:10px;opacity:0.6;">↓ Download</span>
+      </a>
+    </div>
+    <div class="admin-bar" id="reader-admin-bar">
+      <button class="edit-btn" onclick="editCurrentPost()">Edit Post</button>
+      <button class="delete-btn" onclick="openDeleteModal(currentPostId)">Delete Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="view-about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-sidebar">
+        <div class="about-name">Saman Shahrood</div>
+        <div class="about-title">Markets Writer</div>
+        <div class="about-detail"><span>Focus</span><span>Energy & Commodities</span></div>
+        <div class="about-detail"><span>Based</span><span>California, USA</span></div>
+        <div class="about-detail"><span>School</span><span>W. P. Carey, ASU</span></div>
+        <div class="about-detail"><span>Skills</span><span>Data Analysis, Python, Excel</span></div>
+      </div>
+      <div class="about-body">
+        <h2>About this newsletter.</h2>
+        <p>The Commodity Market Brief is an independent, daily publication covering the energy and commodity markets. I write about oil and gas pricing, metals trends, agricultural markets, and the policy forces that move them.</p>
+        <p>My background is in business analytics and data-driven communication. I believe good market journalism means showing your work: grounding every claim in data, acknowledging uncertainty, and writing with enough precision that a trader, an analyst, or an informed reader can push back.</p>
+        <p>I am a Business Communications graduate of the W. P. Carey School of Business at Arizona State University. I hold experience in data analysis, sales, and client-facing communication across multiple industries.</p>
+        <p>The goal here is simple: write something worth reading every day, get sharper, and build a real record of thinking about these markets over time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="pw-modal">
+  <div class="modal-box">
+    <h2>Editor Access</h2>
+    <p>This area is private. Enter your password to continue.</p>
+    <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkPassword()">
+    <div class="modal-error" id="pw-error">Incorrect password. Try again.</div>
+    <div class="modal-actions">
+      <button class="modal-submit" onclick="checkPassword()">Enter</button>
+      <button class="modal-cancel" onclick="closeModal('pw-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <h2>Delete Dispatch?</h2>
+    <p>This will permanently remove the post. This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="modal-submit danger" id="confirm-delete-btn" onclick="confirmDelete()">Yes, Delete</button>
+      <button class="modal-cancel" onclick="closeModal('delete-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CORRECT_PW = 'Sinsam2004123$';
+  const STORAGE_KEY = 'commodity_brief_posts';
+  let isAdmin = false;
+  let currentPostId = null;
+  let pendingDeleteId = null;
+  let currentPdfData = null;
+  let currentPdfName = null;
+
+  // DATE
+  document.getElementById('live-date').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // STORAGE
+  function loadPosts() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) return JSON.parse(data);
+    } catch(e) {}
+    return [];
+  }
+
+  function savePosts(posts) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); } catch(e) {}
+  }
+
+  // MODALS
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function promptPassword() {
+    document.getElementById('pw-modal').classList.add('open');
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-error').style.display = 'none';
+    setTimeout(() => document.getElementById('pw-input').focus(), 100);
+  }
+
+  function checkPassword() {
+    const val = document.getElementById('pw-input').value;
+    if (val === CORRECT_PW) {
+      isAdmin = true;
+      closeModal('pw-modal');
+      showView('write');
+      renderHome();
+    } else {
+      document.getElementById('pw-error').style.display = 'block';
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-input').focus();
+    }
+  }
+
+  function openDeleteModal(id) {
+    pendingDeleteId = id;
+    document.getElementById('delete-modal').classList.add('open');
+  }
+
+  function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const posts = loadPosts().filter(p => p.id !== pendingDeleteId);
+    savePosts(posts);
+    pendingDeleteId = null;
+    currentPostId = null;
+    closeModal('delete-modal');
+    showToast('Dispatch deleted.');
+    showView('home');
+  }
+
+  // VIEWS
+  const views = ['home','write','about','reader'];
+
+  function showView(v) {
+    views.forEach(id => {
+      const el = document.getElementById('view-' + id);
+      if (el) el.style.display = 'none';
+    });
+    document.getElementById('view-' + v).style.display = 'block';
+    document.querySelectorAll('nav button').forEach((btn, i) => {
+      btn.classList.toggle('active', ['home','write','about'].indexOf(v) === i);
+    });
+    if (v === 'home') renderHome();
+  }
+
+  // RENDER HOME
+  function renderHome() {
+    const posts = loadPosts();
+    const heroArea = document.getElementById('hero-area');
+    const grid = document.getElementById('post-grid');
+    const empty = document.getElementById('empty-state');
+
+    if (posts.length === 0) {
+      heroArea.innerHTML = '';
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    const [hero, ...rest] = posts;
+
+    heroArea.innerHTML = `
+      <div class="hero-post">
+        <div class="hero-label">Latest Dispatch</div>
+        <div class="hero-text">
+          <div class="post-tag">${hero.tag}</div>
+          <div class="post-title-large">${hero.title}</div>
+          <div class="post-excerpt">${hero.excerpt}</div>
+        </div>
+        <div class="hero-meta">
+          <div class="post-date">${hero.date}</div>
+          <button class="read-btn" onclick="openPost(${hero.id})">Read Full Piece →</button>
+          ${isAdmin ? `<div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="edit-btn" onclick="editPost(${hero.id})">Edit</button>
+            <button class="delete-btn" onclick="openDeleteModal(${hero.id})">Delete</button>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+
+    grid.innerHTML = rest.length === 0
+      ? '<div style="padding:32px;font-family:IBM Plex Mono,monospace;font-size:12px;color:#888888;grid-column:1/-1;background:#ffffff;">More dispatches will appear here as you publish.</div>'
+      : rest.map(p => `
+          <div class="post-card">
+            <div onclick="openPost(${p.id})" style="cursor:pointer;">
+              <div class="post-tag">${p.tag}</div>
+              <div class="post-title">${p.title}</div>
+              <div class="post-snippet">${p.excerpt}</div>
+            </div>
+            <div class="post-footer">
+              <span class="post-date">${p.date}</span>
+            </div>
+            <div class="card-admin ${isAdmin ? 'visible' : ''}">
+              <button class="card-edit-btn" onclick="editPost(${p.id})">Edit</button>
+              <button class="card-delete-btn" onclick="openDeleteModal(${p.id})">Delete</button>
+            </div>
+          </div>
+        `).join('');
+  }
+
+  // OPEN POST
+  function openPost(id) {
+    const posts = loadPosts();
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    currentPostId = id;
+    document.getElementById('r-tag').textContent = post.tag;
+    document.getElementById('r-title').textContent = post.title;
+    document.getElementById('r-date').textContent = post.date;
+    document.getElementById('r-excerpt').textContent = post.excerpt;
+    document.getElementById('r-body').textContent = post.body;
+
+    const pdfSection = document.getElementById('r-pdf-section');
+    if (post.pdfData && post.pdfName) {
+      document.getElementById('r-pdf-name').textContent = post.pdfName;
+      document.getElementById('r-pdf-link').href = post.pdfData;
+      document.getElementById('r-pdf-link').download = post.pdfName;
+      pdfSection.style.display = 'block';
+    } else {
+      pdfSection.style.display = 'none';
+    }
+
+    const adminBar = document.getElementById('reader-admin-bar');
+    if (isAdmin) adminBar.classList.add('visible');
+    else adminBar.classList.remove('visible');
+    showView('reader');
+  }
+
+  // PDF HANDLING
+  function handlePdfSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      currentPdfData = e.target.result;
+      currentPdfName = file.name;
+      document.getElementById('pdf-filename-label').textContent = file.name;
+      document.getElementById('pdf-attached-row').classList.add('visible');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePdf() {
+    currentPdfData = null;
+    currentPdfName = null;
+    document.getElementById('w-pdf').value = '';
+    document.getElementById('pdf-attached-row').classList.remove('visible');
+    document.getElementById('w-existing-pdf-name').value = '';
+    document.getElementById('w-existing-pdf-data').value = '';
+  }
+
+  // PUBLISH / EDIT
+  function publishPost() {
+    const title = document.getElementById('w-title').value.trim();
+    const tag = document.getElementById('w-tag').value;
+    const excerpt = document.getElementById('w-excerpt').value.trim();
+    const body = document.getElementById('w-body').value.trim();
+    const editingId = document.getElementById('w-editing-id').value;
+    const existingPdfName = document.getElementById('w-existing-pdf-name').value;
+    const existingPdfData = document.getElementById('w-existing-pdf-data').value;
+
+    if (!title || !body) { alert('Please fill in at least a headline and article body.'); return; }
+
+    const pdfName = currentPdfName || existingPdfName || null;
+    const pdfData = currentPdfData || existingPdfData || null;
+
+    let posts = loadPosts();
+
+    if (editingId) {
+      posts = posts.map(p => p.id === Number(editingId) ? {
+        ...p, title, tag,
+        excerpt: excerpt || body.substring(0, 160) + '...',
+        body,
+        pdfName: pdfName,
+        pdfData: pdfData
+      } : p);
+    } else {
+      posts.unshift({
+        id: Date.now(), title, tag,
+        excerpt: excerpt || body.substring(0, 160) + '...',
+        body,
+        pdfName: pdfName,
+        pdfData: pdfData,
+        date: new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })
+      });
+    }
+
+    savePosts(posts);
+    clearWriteForm();
+    showToast(editingId ? 'Dispatch updated.' : 'Dispatch published.');
+    showView('home');
+  }
+
+  function clearWriteForm() {
+    document.getElementById('w-title').value = '';
+    document.getElementById('w-excerpt').value = '';
+    document.getElementById('w-body').value = '';
+    document.getElementById('w-editing-id').value = '';
+    document.getElementById('w-existing-pdf-name').value = '';
+    document.getElementById('w-existing-pdf-data').value = '';
+    document.getElementById('w-pdf').value = '';
+    document.getElementById('pdf-attached-row').classList.remove('visible');
+    document.getElementById('write-title').textContent = 'New Dispatch';
+    currentPdfData = null;
+    currentPdfName = null;
+  }
+
+  function cancelWrite() {
+    clearWriteForm();
+    showView('home');
+  }
+
+  // EDIT POST
+  function editPost(id) {
+    const posts = loadPosts();
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    document.getElementById('w-title').value = post.title;
+    document.getElementById('w-tag').value = post.tag;
+    document.getElementById('w-excerpt').value = post.excerpt;
+    document.getElementById('w-body').value = post.body;
+    document.getElementById('w-editing-id').value = id;
+    document.getElementById('write-title').textContent = 'Edit Dispatch';
+    currentPdfData = null;
+    currentPdfName = null;
+
+    if (post.pdfName && post.pdfData) {
+      document.getElementById('w-existing-pdf-name').value = post.pdfName;
+      document.getElementById('w-existing-pdf-data').value = post.pdfData;
+      document.getElementById('pdf-filename-label').textContent = post.pdfName;
+      document.getElementById('pdf-attached-row').classList.add('visible');
+    } else {
+      document.getElementById('pdf-attached-row').classList.remove('visible');
+    }
+
+    showView('write');
+  }
+
+  function editCurrentPost() {
+    if (!currentPostId) return;
+    editPost(currentPostId);
+  }
+
+  // TOAST
+  function showToast(msg) {
+    const toast = document.createElement('div');
+    toast.className = 'success-toast';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // LIVE TICKER
+  function buildTickerHTML(items) {
+    if (!items.length) return '';
+    const inner = items.map(item => {
+      const diff  = (item.prev && item.price) ? item.price - item.prev : 0;
+      const pct   = item.prev ? (diff / item.prev) * 100 : 0;
+      const cls   = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+      const sign  = diff > 0 ? '+' : '';
+      const arrow = diff > 0 ? '▲' : diff < 0 ? '▼' : '';
+      const priceStr = item.label === 'BTC'
+        ? '$' + Math.round(item.price).toLocaleString('en-US')
+        : '$' + item.price.toFixed(2);
+      return `<div class="ticker-item">
+        <span class="ticker-name">${item.label}</span>
+        <span class="ticker-price">${priceStr}</span>
+        <span class="ticker-change ${cls}">${arrow}${sign}${pct.toFixed(2)}%</span>
+      </div>`;
+    }).join('');
+    // Triplicate so loop is always full regardless of screen width
+    return inner + inner + inner;
+  }
+
+  async function fetchViaProxy(yahooSymbol) {
+    const encoded = encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbol}?interval=1d&range=2d`);
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encoded}`;
+    try {
+      const r = await fetch(proxyUrl);
+      if (!r.ok) return null;
+      const j = await r.json();
+      const meta = j?.chart?.result?.[0]?.meta;
+      if (!meta?.regularMarketPrice) return null;
+      return { price: meta.regularMarketPrice, prev: meta.chartPreviousClose || meta.regularMarketPrice };
+    } catch(e) { return null; }
+  }
+
+  async function loadTicker() {
+    const results = [];
+
+    // STOCKS via proxy
+    const stocks = ['AAPL','MSFT','NVDA','AMZN','GOOGL'];
+    await Promise.all(stocks.map(async (sym, i) => {
+      const data = await fetchViaProxy(sym);
+      if (data) results.push({ label: sym, price: data.price, prev: data.prev, order: i });
+    }));
+
+    // COMMODITIES via proxy
+    const commodities = [
+      { sym: 'GC%3DF', label: 'GOLD',      order: 5 },
+      { sym: 'SI%3DF', label: 'SILVER',    order: 6 },
+      { sym: 'CL%3DF', label: 'CRUDE OIL', order: 7 },
+    ];
+    await Promise.all(commodities.map(async c => {
+      const data = await fetchViaProxy(c.sym);
+      if (data) results.push({ label: c.label, price: data.price, prev: data.prev, order: c.order });
+    }));
+
+    // BITCOIN via CoinGecko (no key, no CORS issues)
+    try {
+      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+      if (r.ok) {
+        const j = await r.json();
+        if (j?.bitcoin?.usd) {
+          const pct = j.bitcoin.usd_24h_change || 0;
+          const price = j.bitcoin.usd;
+          const prev = price / (1 + pct / 100);
+          results.push({ label: 'BTC', price, prev, order: 8 });
+        }
+      }
+    } catch(e) {}
+
+    results.sort((a, b) => a.order - b.order);
+
+    const track = document.getElementById('ticker-track');
+    if (results.length === 0) {
+      track.innerHTML = '<div class="ticker-item" style="padding:0 40px;"><span class="ticker-name">Fetching market data...</span></div>';
+      return;
+    }
+
+    // Rebuild HTML and restart animation cleanly
+    track.style.animation = 'none';
+    track.innerHTML = buildTickerHTML(results);
+    track.offsetHeight; // force reflow
+    track.style.animation = '';
+  }
+
+  loadTicker();
+  setInterval(loadTicker, 5 * 60 * 1000);
+
+  renderHome();
+</script>
+</body>
+</html>
